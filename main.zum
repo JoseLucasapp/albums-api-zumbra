@@ -1,0 +1,38 @@
+dotenvLoad(".env");
+
+var port << toInt(dotenvGet("PORT"));
+var database << [{"id":1, "title": "Vibes", "band": "Vacations"}];
+var last_id << 1;
+
+show("Zumbra server running on http://localhost:{}", port);
+
+restGet("/", fct(req, res){
+	res.json({
+		"ok": true,
+		"method": req.method,
+		"message": "Welcome to the Album api"
+	});
+});
+
+restGet("/albums", fct(req, res){
+	res.json({
+		"ok": true,
+		"data": database
+	});
+});
+
+restPost("/albums", fct(req, res){
+	var data << req.body;
+	last_id << last_id + 1;
+	addToDict(data, "id", last_id);
+	addToArrayEnd(database, data);
+
+	res.status(201);
+	res.json({
+		"ok":true,
+		"data": data
+	});
+
+});
+
+server(port);
